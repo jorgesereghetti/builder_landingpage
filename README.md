@@ -80,7 +80,7 @@ e cadastre as mesmas variáveis na Vercel.
      como o destino é o seu próprio Gmail, funciona de imediato.
 
 2. **Importar o repositório**
-   - Em [vercel.com/new](https://vercel.com/new), importe `jorgesereghetti/jorge-sereghetti-landing`.
+   - Em [vercel.com/new](https://vercel.com/new), importe `jorgesereghetti/landingpage`.
    - Framework Preset: **Other**. Build Command: vazio. Output Directory: `public` (já vem do `vercel.json`).
 
 3. **Cadastrar as variáveis** — em *Settings → Environment Variables*, para os três ambientes
