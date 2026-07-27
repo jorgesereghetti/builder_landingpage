@@ -1,0 +1,30 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente — NUNCA commitar chaves
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Arquivos de trabalho locais (não fazem parte do site)
+_legacy/
+.playwright-mcp/
+.claude/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+.gstack/
