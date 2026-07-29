@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Jorge Sereghetti Neto — Builder AI Agents</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Pixelify+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--amber:#f0a038;--amber-lt:#ffc76b;--amber-dk:#a2500f;--amber-sh:#6d2f08;--blue:#3d7bf5;--blue-dk:#1b3f8f;--ink:#050506;--ink-2:#0d0d10;--panel:#14141a;--panel-lt:#1e1e26;--line:#2c2c38;--text:#e8e6e3;--mut:#8f8c99;--green:#7ee06a;--red:#f0584a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:'Pixelify Sans',ui-monospace,monospace;font-size:18px;line-height:1.6;-webkit-font-smoothing:none;image-rendering:pixelated;overflow-x:hidden;padding-bottom:34px}
+canvas#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:2}
+.mx{max-width:1180px;margin:0 auto;padding:0 24px}
+a{color:var(--amber);text-decoration:none}
+a:hover{color:var(--amber-lt)}
+.p2p{font-family:'Press Start 2P',ui-monospace,monospace;line-height:1.35;letter-spacing:0}
+/* chunky arcade title */
+.title-xl{font-family:'Press Start 2P',monospace;color:var(--amber);font-size:clamp(30px,7.2vw,86px);line-height:1.08;text-transform:uppercase;text-shadow:3px 0 var(--amber-dk),0 3px var(--amber-dk),3px 3px var(--amber-dk),6px 6px var(--amber-sh),0 0 26px rgba(240,160,56,.22)}
+.title-md{font-family:'Press Start 2P',monospace;color:var(--amber);font-size:clamp(18px,3vw,30px);text-transform:uppercase;text-shadow:2px 0 var(--amber-dk),0 2px var(--amber-dk),2px 2px var(--amber-dk),4px 4px var(--amber-sh)}
+.title-blue{font-family:'Press Start 2P',monospace;color:var(--blue);font-size:clamp(11px,1.5vw,16px);text-transform:lowercase;text-shadow:2px 2px var(--blue-dk)}
+.lbl{font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.lbl-a{color:var(--amber)}.lbl-b{color:var(--blue)}
+/* pixel panel */
+.pnl{position:relative;background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 rgba(0,0,0,.75)}
+.pnl-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--panel-lt);border-bottom:3px solid var(--line)}
+.pnl-bd{padding:20px}
+.pnl:hover{border-color:#3d3d4d}
+/* pixel button */
+.btn{display:inline-flex;align-items:center;gap:12px;font-family:'Press Start 2P',monospace;font-size:12px;text-transform:uppercase;color:#2b1403;background:var(--amber);border:3px solid var(--amber-sh);padding:16px 22px;box-shadow:5px 5px 0 var(--amber-sh);cursor:pointer;transition:transform .06s steps(2),box-shadow .06s steps(2)}
+.btn:hover{color:#2b1403;background:var(--amber-lt)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--amber-sh)}
+.btn-ghost{color:var(--text);background:transparent;border:3px solid var(--line);box-shadow:5px 5px 0 rgba(0,0,0,.7)}
+.btn-ghost:hover{color:var(--amber);border-color:var(--amber);background:rgba(240,160,56,.08)}
+/* play badge */
+.play{width:64px;height:64px;border:4px solid var(--blue);border-radius:999px;display:grid;place-items:center;background:rgba(61,123,245,.1);cursor:pointer;transition:background .15s}
+.play:hover{background:rgba(61,123,245,.28)}
+.play i{display:block;width:0;height:0;border-left:18px solid var(--blue);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+/* chip / tag */
+.chip{display:inline-block;font-family:'Press Start 2P',monospace;font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);background:#000;border:2px solid #33333f;padding:5px 7px}
+.chip-b{color:var(--blue);border-color:#22335c}
+/* status pills */
+.st{font-family:'Press Start 2P',monospace;font-size:8px;text-transform:uppercase;padding:5px 8px;border:2px solid currentColor}
+.st-ok{color:var(--green);background:rgba(126,224,106,.08)}
+.st-wip{color:var(--amber);background:rgba(240,160,56,.08)}
+.st-int{color:var(--blue);background:rgba(61,123,245,.1)}
+/* code box */
+.cb{display:grid;place-items:center;font-family:'Press Start 2P',monospace;font-size:11px;color:var(--amber);background:#000;border:3px solid var(--amber-dk);box-shadow:3px 3px 0 rgba(0,0,0,.7)}
+.cb-b{color:var(--blue);border-color:var(--blue-dk)}
+/* segmented health bar */
+.bar{height:16px;background:#000;border:3px solid var(--line);padding:2px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--amber) 0 8px,transparent 8px 11px);transition:width 1s steps(12)}
+/* HUD strip */
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:3px solid var(--line);background:var(--panel)}
+.hud>div{padding:14px 16px;border-right:3px solid var(--line)}
+.hud>div:last-child{border-right:0}
+.hud b{display:block;font-family:'Press Start 2P',monospace;font-size:12px;color:var(--text);margin-top:8px}
+/* level rows */
+.lvl{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px;border-bottom:3px solid var(--line);cursor:pointer;transition:background .1s}
+.lvl:last-child{border-bottom:0}
+.lvl:hover{background:rgba(240,160,56,.06)}
+.lvl:hover .lvl-t{color:var(--amber)}
+.lvl-t{font-family:'Press Start 2P',monospace;font-size:12px;line-height:1.5;transition:color .1s}
+.lvl-go{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--amber);opacity:0;transition:opacity .12s}
+.lvl:hover .lvl-go{opacity:1}
+/* quest item */
+.quest{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:16px;background:var(--panel);border:3px solid var(--line);box-shadow:5px 5px 0 rgba(0,0,0,.7);cursor:pointer;transition:border-color .12s}
+.quest:hover{border-color:var(--amber-dk)}
+/* scanlines + vignette */
+.scan{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);opacity:.5}
+.vig{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.72) 100%)}
+/* blink */
+.blink{animation:bl 1.05s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+/* bob */
+.bob{animation:bob 2.4s steps(4) infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .4s steps(6),transform .4s steps(6)}
+.rv.in{opacity:1;transform:none}
+/* terminal */
+.term{font-family:'Pixelify Sans',ui-monospace,monospace;font-size:16px;line-height:1.75;padding:18px;min-height:280px;color:var(--green)}
+.cur::after{content:"█";color:var(--amber);animation:bl 1s steps(1) infinite}
+/* section divider */
+.div-px{height:12px;background:repeating-linear-gradient(90deg,var(--line) 0 12px,transparent 12px 24px);margin:0}
+/* status bar */
+.sbar{position:fixed;left:0;right:0;bottom:0;height:34px;z-index:40;background:#000;border-top:3px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-family:'Press Start 2P',monospace;font-size:9px;color:var(--mut)}
+.sbar .c{color:var(--amber)}
+@media(max-width:700px){.sbar .c{display:none}}
+/* modal */
+.mask{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.86)}
+.mask.on{display:flex}
+/* input */
+.inp{width:100%;background:#000;border:3px solid var(--line);color:var(--text);font-family:'Pixelify Sans',monospace;font-size:17px;padding:12px 14px}
+.inp:focus{outline:none;border-color:var(--amber)}
+.tag{cursor:pointer}
+.tag[data-on="1"]{color:#2b1403;background:var(--amber);border-color:var(--amber-sh)}
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(5,5,6,.94);border-bottom:3px solid var(--line)}
+.nav a.nl{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--mut);text-transform:uppercase}
+.nav a.nl:hover,.nav a.nl.on{color:var(--amber)}
+.marq{overflow:hidden;border-top:3px solid var(--line);border-bottom:3px solid var(--line);background:#000;padding:12px 0}
+.marq-t{display:flex;width:max-content;gap:40px;white-space:nowrap;animation:mq 26s linear infinite;font-family:'Press Start 2P',monospace;font-size:10px;color:var(--mut)}
+.marq:hover .marq-t{animation-play-state:paused}
+.marq-t span:hover{color:var(--amber)}
+@keyframes mq{to{transform:translateX(calc(-50% - 20px))}}
+@media(max-width:900px){.navlinks{display:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="scan"></div>
+<div class="vig"></div>
+
+<div class="wrap">
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="mx" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px">
+    <a href="#top" style="display:flex;align-items:center;gap:12px">
+      <span class="cb" style="width:34px;height:34px">JS</span>
+      <span class="p2p" style="font-size:10px;color:var(--text)">JORGE SEREGHETTI</span>
+    </a>
+    <div style="display:flex;gap:26px" class="navlinks">
+      <a class="nl" href="#perfil" data-sec="perfil">01 PERFIL</a>
+      <a class="nl" href="#projetos" data-sec="projetos">02 LEVELS</a>
+      <a class="nl" href="#experiencia" data-sec="experiencia">03 QUESTS</a>
+      <a class="nl" href="#stack" data-sec="stack">04 INVENTORY</a>
+      <a class="nl" href="#contato" data-sec="contato">05 CONTATO</a>
+    </div>
+    <a href="#contato" class="btn" style="padding:11px 15px;font-size:10px;box-shadow:4px 4px 0 var(--amber-sh)">START</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="top" style="padding:150px 0 70px;text-align:center">
+  <div class="mx">
+    <div style="display:flex;justify-content:center;gap:10px;align-items:center;margin-bottom:26px">
+      <span style="width:9px;height:9px;background:var(--green);display:inline-block" class="blink"></span>
+      <span class="lbl" style="color:var(--green)">PLAYER ONLINE · DISPONÍVEL</span>
+    </div>
+
+    <div class="title-blue">jorge sereghetti neto</div>
+    <h1 class="title-xl" style="margin:18px 0 0">Builder<br>AI Agents</h1>
+
+    <div style="max-width:720px;margin:30px auto 0;color:var(--mut);font-size:19px">
+      AI Agent Builder com MBA em IA para Negócios. Construo e coloco em produção agentes de IA, automações e integrações — do levantamento de requisitos a fluxos conversacionais, RAG com banco vetorial, workflows em n8n e painéis de gestão.
+    </div>
+
+    <div style="display:flex;justify-content:center;align-items:center;gap:22px;margin-top:38px;flex-wrap:wrap">
+      <a href="#contato" class="btn">PRESS START <span style="font-size:14px">▶</span></a>
+      <a href="#projetos" class="play bob" aria-label="Ver projetos"><i></i></a>
+      <a href="#projetos" class="p2p" style="font-size:10px;color:var(--mut)">SELECT LEVEL</a>
+    </div>
+
+    <div class="hud" style="margin-top:60px;text-align:left">
+      <div><span class="lbl">BASE</span><b>SÃO PAULO · SP</b></div>
+      <div><span class="lbl">FOCO</span><b>AGENTES · RAG</b></div>
+      <div><span class="lbl">STACK</span><b>CLAUDE · N8N</b></div>
+      <div><span class="lbl">RESPOSTA</span><b>&lt; 24H</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSOLE -->
+<section style="padding:0 0 70px">
+  <div class="mx">
+    <div class="pnl rv">
+      <div class="pnl-hd">
+        <div style="display:flex;gap:7px">
+          <span style="width:11px;height:11px;background:var(--red);display:block"></span>
+          <span style="width:11px;height:11px;background:var(--amber);display:block"></span>
+          <span style="width:11px;height:11px;background:var(--green);display:block"></span>
+        </div>
+        <span class="lbl">AGENT.SESSION.LOG</span>
+        <span class="lbl lbl-a blink">● LIVE</span>
+      </div>
+      <div class="term" id="term"></div>
+      <div class="pnl-hd" style="border-bottom:0;border-top:3px solid var(--line)">
+        <span class="lbl">CTX · SUPABASE_MCP</span>
+        <span class="lbl">TOKENS · 1,284</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marq">
+  <div class="marq-t" id="mqTrack"></div>
+</div>
+
+<!-- PERFIL -->
+<section id="perfil" style="padding:80px 0">
+  <div class="mx">
+    <div class="lbl lbl-b">§ 01 · PLAYER STATS</div>
+    <h2 class="title-md rv" style="margin:16px 0 0">Perfil</h2>
+    <p style="color:var(--mut);max-width:640px;margin:22px 0 0">Levantamento de requisitos, mapeamento de processos e desenho de fluxos conversacionais multi-estágio com controle de contexto e roteamento. Base sólida em infraestrutura de TI e liderança operacional.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:34px">
+      <div class="pnl rv"><div class="pnl-bd">
+        <span class="lbl">PROJETOS ENTREGUES</span>
+        <div class="p2p" style="font-size:34px;color:var(--amber);margin-top:14px;text-shadow:3px 3px var(--amber-sh)"><span data-count="8">0</span></div>
+      </div></div>
+      <div class="pnl rv"><div class="pnl-bd">
+        <span class="lbl">SETORES ATENDIDOS</span>
+        <div class="p2p" style="font-size:34px;color:var(--amber);margin-top:14px;text-shadow:3px 3px var(--amber-sh)"><span data-count="7">0</span></div>
+      </div></div>
+      <div class="pnl rv"><div class="pnl-bd">
+        <span class="lbl">ACCURACY</span>
+        <div class="p2p" style="font-size:34px;color:var(--green);margin-top:14px;text-shadow:3px 3px #1f5416"><span data-count="94.6" data-dec="1">0</span><span style="font-size:18px">%</span></div>
+      </div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:20px">
+      <!-- Formação -->
+      <div class="pnl rv">
+        <div class="pnl-hd"><span class="lbl lbl-a">SKILL TREE · FORMAÇÃO</span><span class="cb" style="width:28px;height:28px;font-size:9px">ED</span></div>
+        <div class="pnl-bd" style="display:grid;gap:18px">
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start">
+            <span style="width:11px;height:11px;background:var(--amber);display:block;margin-top:7px"></span>
+            <div><div class="p2p" style="font-size:11px;line-height:1.6">MBA EM IA PARA NEGÓCIOS</div><div class="lbl" style="margin-top:7px">XP EDUCAÇÃO · CONCLUÍDO DEZ/2025</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start">
+            <span style="width:11px;height:11px;background:var(--line);display:block;margin-top:7px"></span>
+            <div><div class="p2p" style="font-size:11px;line-height:1.6;color:var(--mut)">TECNOLOGIA EM INFORMÁTICA P/ GESTÃO DE NEGÓCIOS</div><div class="lbl" style="margin-top:7px">FATEC · 2010</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start">
+            <span style="width:11px;height:11px;background:var(--line);display:block;margin-top:7px"></span>
+            <div><div class="p2p" style="font-size:11px;line-height:1.6;color:var(--mut)">ANTHROPIC ACADEMY · TRILHA COMPLETA</div><div class="lbl" style="margin-top:7px">CLAUDE API, MCP, CODE, COWORK · 2026</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Idiomas -->
+      <div class="pnl rv">
+        <div class="pnl-hd"><span class="lbl lbl-a">IDIOMAS</span><span class="cb" style="width:28px;height:28px;font-size:9px">LN</span></div>
+        <div class="pnl-bd" style="display:grid;gap:20px">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="p2p" style="font-size:10px">PORTUGUÊS</span><span class="lbl lbl-a">NATIVO</span></div>
+            <div class="bar"><i data-w="100"></i></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="p2p" style="font-size:10px">ESPANHOL</span><span class="lbl lbl-a">AVANÇADO</span></div>
+            <div class="bar"><i data-w="80"></i></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="p2p" style="font-size:10px">INGLÊS</span><span class="lbl lbl-a">TÉCNICO</span></div>
+            <div class="bar"><i data-w="62"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-px"></div>
+
+<!-- PROJETOS -->
+<section id="projetos" style="padding:80px 0">
+  <div class="mx">
+    <div class="lbl lbl-b">§ 02 · SELECT LEVEL</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-top:16px">
+      <h2 class="title-md rv" style="margin:0">Projetos</h2>
+      <div style="display:flex;gap:9px;flex-wrap:wrap" id="fbar">
+        <button class="chip tag" data-f="all" data-on="1">TODOS</button>
+        <button class="chip tag" data-f="producao">PRODUÇÃO</button>
+        <button class="chip tag" data-f="interno">INTERNO</button>
+        <button class="chip tag" data-f="prototipo">PROTÓTIPO</button>
+      </div>
+    </div>
+
+    <div class="pnl rv" style="margin-top:28px">
+      <div class="pnl-hd">
+        <span class="lbl" id="lvlPath">WORLD 1 · ALL STAGES</span>
+        <span class="lbl lbl-a" id="lvlCount">08 STAGES</span>
+      </div>
+      <div id="lvls"></div>
+    </div>
+  </div>
+</section>
+
+<div class="div-px"></div>
+
+<!-- EXPERIENCIA -->
+<section id="experiencia" style="padding:80px 0">
+  <div class="mx" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:44px">
+    <div>
+      <div class="lbl lbl-b">§ 03 · QUEST LOG</div>
+      <h2 class="title-md rv" style="margin:16px 0 0">Experiência</h2>
+      <p style="color:var(--mut);margin:20px 0 0;max-width:460px">Projetos hands-on, do primeiro fluxo conversacional ao dashboard final — arquitetura pensada antes da primeira linha de código.</p>
+      <div style="display:grid;gap:16px;margin-top:30px" id="quests"></div>
+    </div>
+
+    <!-- STACK -->
+    <div id="stack">
+      <div class="lbl lbl-b">§ 04 · INVENTORY</div>
+      <h2 class="title-md rv" style="margin:16px 0 0">Stack</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:30px" id="inv"></div>
+    </div>
+  </div>
+</section>
+
+<div class="div-px"></div>
+
+<!-- CONTATO -->
+<section id="contato" style="padding:80px 0 60px">
+  <div class="mx">
+    <div class="lbl lbl-b">§ 05 · INSERT COIN</div>
+    <h2 class="title-xl rv" style="margin:18px 0 0;font-size:clamp(26px,5vw,54px)">Game<br>Start?</h2>
+    <p style="color:var(--mut);max-width:600px;margin:26px 0 0">Busco posições de Analista ou Especialista em IA e Automação — conectando negócio e tecnologia com resultados mensuráveis. Conte o problema, eu desenho a solução.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:40px">
+      <div style="display:grid;gap:14px;align-content:start">
+        <a href="mailto:jorgesereghetti@gmail.com" class="pnl" style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px">
+          <span class="cb" style="width:38px;height:38px">EM</span>
+          <span><span class="lbl">EMAIL</span><div style="color:var(--text);margin-top:5px">jorgesereghetti@gmail.com</div></span>
+        </a>
+        <a href="tel:+5511987989089" class="pnl" style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px">
+          <span class="cb" style="width:38px;height:38px">WA</span>
+          <span><span class="lbl">WHATSAPP</span><div style="color:var(--text);margin-top:5px">(11) 98798-9089</div></span>
+        </a>
+        <a href="https://linkedin.com/in/jorge-sereghetti-ba4698363" target="_blank" class="pnl" style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px">
+          <span class="cb cb-b" style="width:38px;height:38px">IN</span>
+          <span><span class="lbl">LINKEDIN</span><div style="color:var(--text);margin-top:5px">/in/jorge-sereghetti-ba4698363</div></span>
+        </a>
+        <a href="https://github.com/jorgesereghetti" target="_blank" class="pnl" style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px">
+          <span class="cb cb-b" style="width:38px;height:38px">GH</span>
+          <span><span class="lbl">GITHUB</span><div style="color:var(--text);margin-top:5px">/jorgesereghetti</div></span>
+        </a>
+      </div>
+
+      <form class="pnl" id="cform">
+        <div class="pnl-hd"><span class="lbl lbl-a">NEW GAME · BRIEFING</span><span class="lbl">1P</span></div>
+        <div class="pnl-bd" style="display:grid;gap:18px">
+          <label style="display:grid;gap:9px"><span class="lbl">NOME</span><input name="name" class="inp" placeholder="Como te chamamos?" required></label>
+          <label style="display:grid;gap:9px"><span class="lbl">EMAIL</span><input type="email" name="email" class="inp" placeholder="you@empresa.com" required></label>
+          <div style="display:grid;gap:11px">
+            <span class="lbl">ESCOPO</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px" id="scopes">
+              <button type="button" class="chip tag">AGENTE SDR</button>
+              <button type="button" class="chip tag">DASHBOARD</button>
+              <button type="button" class="chip tag">AUTOMAÇÃO</button>
+              <button type="button" class="chip tag">OUTRO</button>
+            </div>
+          </div>
+          <label style="display:grid;gap:9px"><span class="lbl">CONTEXTO</span><textarea name="msg" class="inp" rows="3" placeholder="Conte em 2-3 linhas o problema a resolver."></textarea></label>
+          <button type="submit" class="btn" style="width:100%;justify-content:center">ENVIAR ▶</button>
+          <div id="fst" class="lbl" style="text-align:center;opacity:0"></div>
+        </div>
+      </form>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:60px;padding-top:26px;border-top:3px solid var(--line)">
+      <span class="lbl">© 2026 JORGE SEREGHETTI NETO · BUILDER AI AGENTS</span>
+      <span class="lbl" style="color:var(--green)"><span class="blink">●</span> SYSTEM ONLINE</span>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- MODAL -->
+<div class="mask" id="mask">
+  <div class="pnl" style="max-width:680px;width:100%;max-height:86vh;overflow:auto">
+    <div class="pnl-hd"><span class="lbl lbl-a" id="mTag">STAGE</span><button class="chip" id="mClose" style="cursor:pointer">FECHAR ✕</button></div>
+    <div class="pnl-bd" id="mBody"></div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="sbar">
+  <span id="sbP">1UP · ~/HOME</span>
+  <span class="c" id="sbC">BUILDER AI AGENTS</span>
+  <span id="sbS">SCORE 00%</span>
+</div>
+
+<script>
+/* ---------- starfield ---------- */
+(function(){
+  const c=document.getElementById('stars'),x=c.getContext('2d');
+  let w,h,stars=[];
+  function init(){
+    w=c.width=innerWidth;h=c.height=innerHeight;
+    const n=Math.round(w*h/9000);
+    stars=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()<.82?2:3,v:.15+Math.random()*.5,a:.35+Math.random()*.65}));
+  }
+  init();addEventListener('resize',init);
+  (function loop(){
+    x.clearRect(0,0,w,h);
+    for(const st of stars){
+      st.y+=st.v;if(st.y>h){st.y=-4;st.x=Math.random()*w}
+      x.fillStyle=`rgba(255,255,255,${st.a})`;
+      x.fillRect(Math.round(st.x),Math.round(st.y),st.s,st.s);
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ---------- data ---------- */
+const PROJECTS=[
+ {id:"delivery",tag:"producao",tagLabel:"PRODUÇÃO",st:"st-ok",code:"DL",title:"SaaS Autônomo para Delivery",
+  desc:"Sistema completo para o setor gastronômico, em produção. Agente de IA para atendimento e pedidos via WhatsApp (Zaia Endless) com persistência no Supabase via MCP, e painel de gestão (Kanban, tela da cozinha, comandas, financeiro) construído com Claude Code.",
+  stack:["Zaia Endless","Supabase MCP","Claude Code","Google Stitch","Antigravity"],
+  metrics:[["STATUS","Em produção"],["EXPANSÃO","Novos clientes"],["PAINEL","Kanban + Financeiro"]]},
+ {id:"rag",tag:"producao",tagLabel:"PRODUÇÃO",st:"st-ok",code:"RG",title:"Pipeline de Monitoramento Regulatório (RAG)",
+  desc:"Empresa B2B de educação financeira. Workflow n8n coleta publicações de 4 fontes regulatórias; AI Agent (Gemini) consulta base vetorial (RAG — Supabase pgvector) e classifica impacto em JSON; itens relevantes geram e-mail automático, com decisão final humana.",
+  stack:["n8n","RAG","Gemini","Supabase pgvector"],
+  metrics:[["MANUAL","100% eliminado"],["FONTES","CVM, ANBIMA, Bacen"],["DECISÃO","Humana"]]},
+ {id:"fisio",tag:"producao",tagLabel:"PRODUÇÃO",st:"st-ok",code:"FS",title:"Agente de Atendimento · Clínica de Fisioterapia",
+  desc:"Em produção: agente integrado à API da clínica faz triagem, consulta disponibilidade, cadastra pacientes e responde FAQ via WhatsApp, sem intervenção manual.",
+  stack:["Zaia","Zaia Endless","WhatsApp API"],
+  metrics:[["AUTOMÁTICOS","30%"],["MANUAL","Zero"],["ESCOPO","Triagem + FAQ"]]},
+ {id:"estetica",tag:"prototipo",tagLabel:"PROTÓTIPO",st:"st-wip",code:"ES",title:"Sistema de Atendimento · Clínica de Estética",
+  desc:"Protótipo validado e vendido ao cliente, em desenvolvimento. Agente via WhatsApp para atendimento, cadastro e agendamento inteligente, com persistência via Supabase MCP e sincronização com Google Calendar.",
+  stack:["Zaia Endless","Supabase MCP","Google Calendar MCP","Claude Code"],
+  metrics:[["STATUS","Vendido"],["PERSIST.","Supabase MCP"],["PAINEL","Claude Code"]]},
+ {id:"juridico",tag:"producao",tagLabel:"PRODUÇÃO",st:"st-ok",code:"JR",title:"Agente de Triagem · Escritório de Advocacia",
+  desc:"Agente Zaia qualifica leads conforme regras de negócio: qualificados vão a atendente humano especialista; desqualificados são registrados como perdidos no CRM via Make (webhook) e Kommo.",
+  stack:["Zaia","Make","Kommo CRM"],
+  metrics:[["QUALIFIC.","Regras de negócio"],["DESQUALIF.","No CRM"],["INTEGRAÇÃO","Make → Kommo"]]},
+ {id:"sdr",tag:"producao",tagLabel:"PRODUÇÃO",st:"st-ok",code:"SD",title:"Agente SDR · Agência de Marketing Digital",
+  desc:"Agente autônomo de pré-venda via WhatsApp: conduz o funil de qualificação até o agendamento, com follow-up automático e lembretes de reunião. Reduziu carga da equipe comercial e aumentou o comparecimento.",
+  stack:["n8n","Evolution API","RD Station"],
+  metrics:[["FUNIL","Qualif. → Agend."],["FOLLOW-UP","Automático"],["IMPACTO","↑ comparecimento"]]},
+ {id:"cnh",tag:"producao",tagLabel:"PRODUÇÃO",st:"st-ok",code:"CN",title:"Disparos em Massa · App Meu Instrutor CNH",
+  desc:"Comunicação em escala sobre base de 46 mil instrutores: schedule aciona loop de disparos via WhatsApp, com cada mensagem personalizada dinamicamente por LLM Chain e controle de volume e cadência.",
+  stack:["n8n","Evolution API","LLM Chain"],
+  metrics:[["BASE","46 mil"],["PERSONALIZ.","LLM Chain"],["CONTROLE","Volume/cadência"]]},
+ {id:"buscavagas",tag:"interno",tagLabel:"INTERNO",st:"st-int",code:"BV",title:"BuscaVagas AI · Projeto Pessoal",
+  desc:"Aplicação web (Python/Flask) que automatiza busca de vagas em Gupy e LinkedIn via scraping, aplica pré-ranqueamento semântico com embeddings (Gemini) e avalia compatibilidade vaga↔currículo via LLM com saída estruturada.",
+  stack:["Python","Flask","Gemini API"],
+  metrics:[["FONTES","Gupy + LinkedIn"],["SCORING","4 dimensões"],["BANCO","SQLite"]]}
+];
+const QUESTS=[
+ {code:"AI",title:"BUILDER DE AGENTES DE IA E AUTOMAÇÃO",when:"AGO/2025→",desc:"Autônomo, em parceria com agências. Fluxos conversacionais com controle de contexto, RAG e agentes em produção via WhatsApp.",go:"delivery"},
+ {code:"AU",title:"RAG & AUTOMAÇÃO DE DADOS",when:"AGO/2025→",desc:"Workflows n8n/Make com schedules, webhooks e RAG sobre banco vetorial (Supabase pgvector) conectado a agentes de IA.",go:"rag"},
+ {code:"DV",title:"DESENVOLVIMENTO ASSISTIDO POR IA",when:"AGO/2025→",desc:"Painéis de gestão e frontends com Claude Code e Antigravity, consumindo dados em tempo real via MCP.",go:"estetica"},
+ {code:"TI",title:"ANALISTA DE INFRAESTRUTURA DE TI",when:"2010–2015",desc:"Sec. Transportes/SP, Prosegur, HSBC LATAM, CSC. Servidores Windows, AD, DNS/DHCP, Exchange; migração de datacenter.",go:null}
+];
+const INV=[
+ {t:"INTELIGÊNCIA ARTIFICIAL",items:[["Claude","CORE"],["Gemini","RAG"],["ChatGPT","OPS"]]},
+ {t:"AUTOMAÇÃO",items:[["N8N","ORQUESTRA"],["Zaia Endless","AGENTES"],["Make","INTEGRA"]]},
+ {t:"VIBE CODING",items:[["Claude Code","DAILY"],["Google Stitch","UX"],["Antigravity","IDE"]]},
+ {t:"DADOS & BACKEND",items:[["Power BI","BI"],["SQL / Supabase","STACK"],["Notion","OPS"]]}
+];
+const MARQ=["CLAUDE","ZAIA ENDLESS","SUPABASE","N8N","POWER BI","GEMINI","MAKE","NOTION API","EVOLUTION API","RAG / PGVECTOR","PYTHON"];
+
+/* ---------- marquee ---------- */
+document.getElementById('mqTrack').innerHTML=[...MARQ,...MARQ].map(s=>`<span>${s}</span><span style="color:var(--amber)">◆</span>`).join('');
+
+/* ---------- levels ---------- */
+const lvls=document.getElementById('lvls');
+function renderLevels(f="all"){
+  const list=PROJECTS.filter(p=>f==="all"||p.tag===f);
+  lvls.innerHTML=list.map((p,i)=>`
+    <div class="lvl" data-id="${p.id}">
+      <span class="cb" style="width:44px;height:44px">${p.code}</span>
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="lbl">STAGE ${String(i+1).padStart(2,'0')}</span>
+          <span class="st ${p.st}">${p.tagLabel}</span>
+        </div>
+        <div class="lvl-t" style="margin-top:9px">${p.title}</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">${p.stack.slice(0,3).map(s=>`<span class="chip chip-b">${s}</span>`).join('')}</div>
+      </div>
+      <span class="lvl-go">SELECT ▶</span>
+    </div>`).join('');
+  document.getElementById('lvlCount').textContent=String(list.length).padStart(2,'0')+' STAGES';
+  document.getElementById('lvlPath').textContent='WORLD 1 · '+(f==='all'?'ALL STAGES':f.toUpperCase());
+  lvls.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>openModal(el.dataset.id));
+}
+renderLevels();
+document.getElementById('fbar').onclick=e=>{
+  const b=e.target.closest('[data-f]');if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.dataset.on="0");
+  b.dataset.on="1";renderLevels(b.dataset.f);
+};
+
+/* ---------- quests ---------- */
+document.getElementById('quests').innerHTML=QUESTS.map((q,i)=>`
+  <div class="quest" data-go="${q.go||''}">
+    <span class="cb" style="width:42px;height:42px;align-self:start">${q.code}</span>
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:14px;align-items:baseline;flex-wrap:wrap">
+        <span class="p2p" style="font-size:11px;line-height:1.6">${q.title}</span>
+        <span class="lbl">${q.when}</span>
+      </div>
+      <p style="color:var(--mut);margin:11px 0 0;font-size:17px">${q.desc}</p>
+    </div>
+  </div>`).join('');
+document.querySelectorAll('.quest').forEach(el=>el.onclick=()=>{if(el.dataset.go)openModal(el.dataset.go)});
+
+/* ---------- inventory ---------- */
+document.getElementById('inv').innerHTML=INV.map(g=>`
+  <div class="pnl">
+    <div class="pnl-hd"><span class="lbl lbl-a">${g.t}</span></div>
+    <div class="pnl-bd" style="display:grid;gap:12px">
+      ${g.items.map(([n,r])=>`<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span style="font-size:17px">${n}</span><span class="lbl">${r}</span></div>`).join('')}
+    </div>
+  </div>`).join('');
+
+/* ---------- modal ---------- */
+const mask=document.getElementById('mask');
+function openModal(id){
+  const p=PROJECTS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('mTag').textContent='STAGE · '+p.tagLabel;
+  document.getElementById('mBody').innerHTML=`
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center">
+      <span class="cb" style="width:52px;height:52px;font-size:14px">${p.code}</span>
+      <div><span class="st ${p.st}">${p.tagLabel}</span><div class="p2p" style="font-size:13px;line-height:1.6;margin-top:11px">${p.title}</div></div>
+    </div>
+    <p style="color:var(--mut);margin:22px 0 0">${p.desc}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:26px">
+      ${p.metrics.map(([k,v])=>`<div style="background:#000;border:3px solid var(--line);padding:14px"><div class="p2p" style="font-size:12px;color:var(--amber);line-height:1.5">${v}</div><div class="lbl" style="margin-top:8px">${k}</div></div>`).join('')}
+    </div>
+    <div style="margin-top:26px">
+      <span class="lbl lbl-a">EQUIPAMENTO USADO</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${p.stack.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+    </div>
+    <a href="#contato" class="btn" id="mCta" style="margin-top:30px">SOLICITAR CASE ▶</a>`;
+  mask.classList.add('on');
+  document.getElementById('mCta').onclick=close;
+}
+function close(){mask.classList.remove('on')}
+document.getElementById('mClose').onclick=close;
+mask.onclick=e=>{if(e.target===mask)close()};
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+/* ---------- reveal + counters + bars ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,target=parseFloat(el.dataset.count),dec=parseInt(el.dataset.dec||'0'),t0=performance.now();
+  (function tick(now){
+    const p=Math.min(1,(now-t0)/900),v=target*(1-Math.pow(1-p,3));
+    el.textContent=dec?v.toFixed(dec):Math.round(v);
+    if(p<1)requestAnimationFrame(tick);
+  })(t0);
+  cio.unobserve(el);
+}),{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+
+const bio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.w+'%';bio.unobserve(e.target)}}),{threshold:.5});
+document.querySelectorAll('.bar i').forEach(el=>bio.observe(el));
+
+/* ---------- nav active + status bar ---------- */
+const SEC={perfil:'~/PERFIL',projetos:'~/LEVELS',experiencia:'~/QUESTS',stack:'~/INVENTORY',contato:'~/CONTATO'};
+const nls=document.querySelectorAll('.nl'),sbP=document.getElementById('sbP');
+const nio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  nls.forEach(l=>l.classList.toggle('on',l.dataset.sec===e.target.id));
+  sbP.textContent='1UP · '+(SEC[e.target.id]||'~/HOME');
+}),{rootMargin:'-40% 0px -50% 0px'});
+Object.keys(SEC).forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
+
+const sbS=document.getElementById('sbS');let tick=false;
+addEventListener('scroll',()=>{
+  if(tick)return;tick=true;
+  requestAnimationFrame(()=>{
+    const max=document.documentElement.scrollHeight-innerHeight;
+    sbS.textContent='SCORE '+String(max>0?Math.min(100,Math.round(scrollY/max*100)):0).padStart(2,'0')+'%';
+    tick=false;
+  });
+},{passive:true});
+
+/* ---------- terminal ---------- */
+const SCRIPT=[
+ {t:"cmd",v:'initialize_agent(role="SDR")'},
+ {t:"out",v:"OK agent boot · 284ms"},
+ {t:"cmd",v:'load_context(source="supabase_mcp")'},
+ {t:"out",v:"OK 14 collections mounted"},
+ {t:"cmd",v:"connecting_to_knowledge_base..."},
+ {t:"out",v:"OK vector store · 12.4k chunks"},
+ {t:"note",v:"// desenho de arquitetura funcional"},
+ {t:"cmd",v:"analyzing_user_intent()"},
+ {t:"out",v:'intent: "solicitar consultoria"'},
+ {t:"cmd",v:"generating_response()"},
+ {t:"ok",v:"SYSTEM READY · PRESS START"}
+];
+const term=document.getElementById('term');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async function run(){
+  while(true){
+    term.innerHTML='';
+    for(const l of SCRIPT){
+      if(l.t==='cmd'){
+        const d=document.createElement('div');
+        d.innerHTML='<span style="color:var(--mut)">&gt;</span> <span class="tx"></span><span class="cur"></span>';
+        term.appendChild(d);
+        const tx=d.querySelector('.tx');
+        for(const ch of l.v){tx.textContent+=ch;await wait(16+Math.random()*26)}
+        d.querySelector('.cur')?.remove();
+      }else{
+        const cls=l.t==='out'?'color:var(--mut);padding-left:14px':l.t==='note'?'color:#5d5a68;padding-left:14px':'color:var(--amber);margin-top:10px';
+        term.insertAdjacentHTML('beforeend',`<div style="${cls}">${l.t==='ok'?'★ ':''}${l.v}</div>`);
+        await wait(240);
+      }
+    }
+    await wait(2400);
+  }
+})();
+
+/* ---------- form ---------- */
+document.getElementById('scopes').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  b.dataset.on=b.dataset.on==="1"?"0":"1";
+};
+document.getElementById('cform').onsubmit=e=>{
+  e.preventDefault();
+  const st=document.getElementById('fst');
+  st.textContent='ENVIANDO...';st.style.opacity=1;st.style.color='var(--mut)';
+  setTimeout(()=>{
+    st.textContent='★ BRIEFING RECEBIDO · RESPOSTA EM < 24H';st.style.color='var(--green)';
+    e.target.reset();
+    document.querySelectorAll('#scopes button').forEach(b=>b.dataset.on="0");
+  },900);
+};
+</script>
+</body>
+</html>
