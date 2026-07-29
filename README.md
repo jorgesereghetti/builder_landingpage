@@ -36,7 +36,7 @@ O formulário coleta e estrutura os seguintes campos:
 | **Nome** | sim | mínimo 2 caracteres |
 | **Email** | sim | validado no cliente e no servidor; usado como `reply-to` |
 | **WhatsApp** | não | |
-| **Escopo** | não | multi-seleção: `Agentes`, `Agente SDR`, `Automação`, `RAG`, `Dashboard`, `Outro` |
+| **Assunto** | não | multi-seleção: `AGENTES`, `AUTOMAÇÃO`, `DASHBOARD`, `OUTROS` |
 | **Mensagem · Contexto** | sim | mínimo 10 caracteres, máximo 4000 |
 
 ### Fluxo

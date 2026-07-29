@@ -241,7 +241,7 @@ if (cform) {
     const st = document.getElementById('fst');
     const submitBtn = cform.querySelector('button[type="submit"]');
 
-    const escopo = [...document.querySelectorAll('#scopes button[data-on="1"]')].map(b => b.textContent.trim());
+    const assunto = [...document.querySelectorAll('#scopes button[data-on="1"]')].map(b => b.textContent.trim());
     const formData = new FormData(cform);
 
     const payload = {
@@ -249,7 +249,8 @@ if (cform) {
       email: formData.get('email') || '',
       whatsapp: formData.get('whatsapp') || '',
       mensagem: formData.get('mensagem') || '',
-      escopo: escopo,
+      assunto: assunto,
+      escopo: assunto,
       site: formData.get('site') || ''
     };
 

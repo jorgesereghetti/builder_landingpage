@@ -55,8 +55,8 @@ function parseBody(req) {
   return req.body;
 }
 
-function buildEmail({ nome, email, whatsapp, escopo, mensagem, recebidoEm }) {
-  const escopoTxt = escopo.length ? escopo.join(' · ') : '—';
+function buildEmail({ nome, email, whatsapp, assunto, mensagem, recebidoEm }) {
+  const assuntoTxt = assunto.length ? assunto.join(' · ') : '—';
 
   const text = [
     'NOVA MENSAGEM PELA LANDING PAGE',
@@ -64,7 +64,7 @@ function buildEmail({ nome, email, whatsapp, escopo, mensagem, recebidoEm }) {
     `Nome:     ${nome}`,
     `Email:    ${email}`,
     `WhatsApp: ${whatsapp || '—'}`,
-    `Escopo:   ${escopoTxt}`,
+    `Assunto:  ${assuntoTxt}`,
     `Recebido: ${recebidoEm}`,
     '',
     '--- MENSAGEM / CONTEXTO ---',
@@ -77,8 +77,8 @@ function buildEmail({ nome, email, whatsapp, escopo, mensagem, recebidoEm }) {
       <td style="padding:10px 0;border-bottom:1px solid #26262a;color:#e8e8ec;font-size:15px;">${value}</td>
     </tr>`;
 
-  const chips = escopo.length
-    ? escopo.map(s => `<span style="display:inline-block;padding:4px 10px;margin:0 6px 6px 0;border:1px solid #4b3a78;border-radius:3px;color:#b79bf0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;">${escapeHtml(s)}</span>`).join('')
+  const chips = assunto.length
+    ? assunto.map(s => `<span style="display:inline-block;padding:4px 10px;margin:0 6px 6px 0;border:1px solid #4b3a78;border-radius:3px;color:#b79bf0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;">${escapeHtml(s)}</span>`).join('')
     : '<span style="color:#6b6b75;">—</span>';
 
   const html = `<!doctype html>
@@ -93,7 +93,7 @@ function buildEmail({ nome, email, whatsapp, escopo, mensagem, recebidoEm }) {
         ${row('Nome', escapeHtml(nome))}
         ${row('Email', `<a href="mailto:${escapeHtml(email)}" style="color:#b79bf0;text-decoration:none;">${escapeHtml(email)}</a>`)}
         ${row('WhatsApp', whatsapp ? escapeHtml(whatsapp) : '<span style="color:#6b6b75;">—</span>')}
-        ${row('Escopo', chips)}
+        ${row('Assunto', chips)}
         ${row('Recebido', escapeHtml(recebidoEm))}
       </table>
 
@@ -143,8 +143,9 @@ module.exports = async function handler(req, res) {
   const email = clean(body.email, LIMITS.email);
   const whatsapp = clean(body.whatsapp, LIMITS.whatsapp);
   const mensagem = clean(body.mensagem, LIMITS.mensagem);
-  const escopo = Array.isArray(body.escopo)
-    ? body.escopo.slice(0, LIMITS.escopoMax).map(s => clean(s, LIMITS.escopoItem)).filter(Boolean)
+  const rawAssunto = body.assunto || body.escopo;
+  const assunto = Array.isArray(rawAssunto)
+    ? rawAssunto.slice(0, LIMITS.escopoMax).map(s => clean(s, LIMITS.escopoItem)).filter(Boolean)
     : [];
 
   if (nome.length < 2) return res.status(400).json({ error: 'Informe seu nome' });
@@ -152,7 +153,7 @@ module.exports = async function handler(req, res) {
   if (mensagem.length < 10) return res.status(400).json({ error: 'Detalhe um pouco mais a mensagem' });
 
   const recebidoEm = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-  const { text, html } = buildEmail({ nome, email, whatsapp, escopo, mensagem, recebidoEm });
+  const { text, html } = buildEmail({ nome, email, whatsapp, assunto, mensagem, recebidoEm });
 
   try {
     const resend = await fetch('https://api.resend.com/emails', {
@@ -165,7 +166,7 @@ module.exports = async function handler(req, res) {
         from: FROM_EMAIL,
         to: [TO_EMAIL],
         reply_to: email,
-        subject: `[Landing Page] ${nome}${escopo.length ? ` — ${escopo.join(', ')}` : ''}`,
+        subject: `[Landing Page] ${nome}${assunto.length ? ` — ${assunto.join(', ')}` : ''}`,
         text,
         html
       })
