@@ -117,9 +117,9 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = (process.env.RESEND_API_KEY || '').trim().replace(/^["']|["']$/g, '');
   if (!apiKey) {
-    console.error('[contact] RESEND_API_KEY não configurada');
+    console.error('[contact] RESEND_API_KEY não configurada no ambiente da Vercel');
     return res.status(503).json({ error: 'Serviço de e-mail não configurado' });
   }
 
